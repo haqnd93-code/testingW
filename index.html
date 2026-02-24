@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKAS - Sistem Keselamatan Sekolah</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 min-h-screen">
+
+<div class="max-w-6xl mx-auto p-6">
+
+    <h1 class="text-4xl font-black text-center mb-10 text-blue-700">
+        SKAS - Sistem Keselamatan Sekolah
+    </h1>
+
+    <div class="grid md:grid-cols-2 gap-10">
+
+        <!-- BORANG ADUAN -->
+        <div class="bg-white p-8 rounded-2xl shadow">
+            <h2 class="text-2xl font-bold mb-6">Hantar Aduan</h2>
+
+            <form id="aduanForm" class="space-y-4">
+                <input id="nama" type="text" placeholder="Nama Guru"
+                    class="w-full p-3 border rounded-lg" required>
+
+                <input id="lokasi" type="text" placeholder="Lokasi Kejadian"
+                    class="w-full p-3 border rounded-lg" required>
+
+                <textarea id="butiran" placeholder="Butiran Aduan"
+                    class="w-full p-3 border rounded-lg" required></textarea>
+
+                <select id="status"
+                    class="w-full p-3 border rounded-lg">
+                    <option value="Baru">Baru</option>
+                    <option value="Proses">Proses</option>
+                    <option value="Selesai">Selesai</option>
+                </select>
+
+                <button type="submit"
+                    class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700">
+                    Hantar Aduan
+                </button>
+            </form>
+        </div>
+
+        <!-- SENARAI ADUAN -->
+        <div class="bg-white p-8 rounded-2xl shadow">
+            <h2 class="text-2xl font-bold mb-6">Senarai Aduan</h2>
+            <div id="senaraiAduan" class="space-y-4"></div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- FIREBASE SCRIPT -->
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc } 
+from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+
+// 🔥 GANTI DENGAN CONFIG CIKGU JIKA BERBEZA
+const firebaseConfig = {
+  apiKey: "AIzaSyCoIWNUe-XvesHoAyYPephS7-_71-nr3EU",
+  authDomain: "sistem-keselamatan-sekolah.firebaseapp.com",
+  projectId: "sistem-keselamatan-sekolah",
+  storageBucket: "sistem-keselamatan-sekolah.firebasestorage.app",
+  messagingSenderId: "890660093578",
+  appId: "1:890660093578:web:d55f461e19773513b2b773"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// HANTAR ADUAN
+document.getElementById("aduanForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const nama = document.getElementById("nama").value;
+    const lokasi = document.getElementById("lokasi").value;
+    const butiran = document.getElementById("butiran").value;
+    const status = document.getElementById("status").value;
+
+    await addDoc(collection(db, "aduan"), {
+        nama,
+        lokasi,
+        butiran,
+        status,
+        tarikh: new Date()
+    });
+
+    alert("Aduan berjaya dihantar!");
+    document.getElementById("aduanForm").reset();
+});
+
+// PAPAR ADUAN SECARA LIVE
+const senarai = document.getElementById("senaraiAduan");
+
+onSnapshot(collection(db, "aduan"), (snapshot) => {
+    senarai.innerHTML = "";
+
+    snapshot.forEach((docData) => {
+        const data = docData.data();
+
+        senarai.innerHTML += `
+            <div class="p-4 border rounded-lg bg-slate-50">
+                <p class="font-bold">${data.lokasi}</p>
+                <p class="text-sm">${data.butiran}</p>
+                <p class="text-xs text-gray-500">Pelapor: ${data.nama}</p>
+
+                <div class="flex gap-2 mt-3">
+                    <button onclick="tukarStatus('${docData.id}','Proses')"
+                        class="px-3 py-1 bg-yellow-500 text-white text-xs rounded">
+                        Proses
+                    </button>
+                    <button onclick="tukarStatus('${docData.id}','Selesai')"
+                        class="px-3 py-1 bg-green-600 text-white text-xs rounded">
+                        Selesai
+                    </button>
+                </div>
+
+                <span class="text-xs font-bold mt-2 inline-block">
+                    Status: ${data.status}
+                </span>
+            </div>
+        `;
+    });
+});
+
+// TUKAR STATUS
+window.tukarStatus = async (id, statusBaru) => {
+    const ref = doc(db, "aduan", id);
+    await updateDoc(ref, { status: statusBaru });
+};
+
+</script>
+
+</body>
+</html>
