@@ -1,142 +1,304 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SKAS - Sistem Keselamatan Sekolah</title>
-<script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKAS - SMK Seri Rompin (Cloud)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .hero-bg {
+            background-image: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), 
+                              url('https://images.unsplash.com/photo-1541339907198-e08756ebafe3?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover; background-position: center;
+        }
+        .panic-pulse { animation: panic-pulse 2s infinite; }
+        @keyframes panic-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+        #image-modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; padding: 20px; }
+        #image-modal.show { display: flex; }
+    </style>
 </head>
+<body class="bg-slate-50 min-h-screen">
 
-<body class="bg-slate-100 min-h-screen">
-
-<div class="max-w-6xl mx-auto p-6">
-
-    <h1 class="text-4xl font-black text-center mb-10 text-blue-700">
-        SKAS - Sistem Keselamatan Sekolah
-    </h1>
-
-    <div class="grid md:grid-cols-2 gap-10">
-
-        <!-- BORANG ADUAN -->
-        <div class="bg-white p-8 rounded-2xl shadow">
-            <h2 class="text-2xl font-bold mb-6">Hantar Aduan</h2>
-
-            <form id="aduanForm" class="space-y-4">
-                <input id="nama" type="text" placeholder="Nama Guru"
-                    class="w-full p-3 border rounded-lg" required>
-
-                <input id="lokasi" type="text" placeholder="Lokasi Kejadian"
-                    class="w-full p-3 border rounded-lg" required>
-
-                <textarea id="butiran" placeholder="Butiran Aduan"
-                    class="w-full p-3 border rounded-lg" required></textarea>
-
-                <select id="status"
-                    class="w-full p-3 border rounded-lg">
-                    <option value="Baru">Baru</option>
-                    <option value="Proses">Proses</option>
-                    <option value="Selesai">Selesai</option>
-                </select>
-
-                <button type="submit"
-                    class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700">
-                    Hantar Aduan
-                </button>
-            </form>
-        </div>
-
-        <!-- SENARAI ADUAN -->
-        <div class="bg-white p-8 rounded-2xl shadow">
-            <h2 class="text-2xl font-bold mb-6">Senarai Aduan</h2>
-            <div id="senaraiAduan" class="space-y-4"></div>
-        </div>
-
+    <div id="image-modal" onclick="closeModal()">
+        <button class="absolute top-10 right-10 text-white text-5xl">&times;</button>
+        <img id="modal-img" src="" class="max-w-full max-h-full rounded-lg shadow-2xl border-4 border-white/20">
     </div>
 
-</div>
+    <div id="page-home" class="page active">
+        <header class="hero-bg text-white py-20 flex flex-col items-center justify-center text-center shadow-2xl relative border-b-4 border-blue-600">
+            <div class="container mx-auto px-4">
+                <div class="mb-6 flex justify-center">
+                    <img src="logo-rompin.jpg" alt="Logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/150?text=Logo+Rompin';" class="h-32 w-auto rounded-full border-2 border-white/20 bg-white/5 p-1">
+                </div>
+                <h1 class="text-7xl font-black uppercase mb-2 text-blue-400">SKAS</h1>
+                <p class="text-xl tracking-[0.2em] font-semibold uppercase italic">Sistem Keselamatan Serins</p>
+            </div>
+        </header>
 
-<!-- FIREBASE SCRIPT -->
-<script type="module">
+        <main class="container mx-auto px-6 -mt-12 relative z-20">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                <div onclick="navigateTo('page-guru')" class="bg-white p-10 rounded-3xl shadow-xl border-b-8 border-blue-600 text-center cursor-pointer hover:-translate-y-2 transition-all">
+                    <i class="fa-solid fa-chalkboard-user text-3xl mb-6 text-blue-600"></i>
+                    <h3 class="text-2xl font-black uppercase">Guru</h3>
+                </div>
+                <div class="bg-white p-10 rounded-3xl shadow-xl border-b-8 border-emerald-600 text-center opacity-40 grayscale cursor-not-allowed">
+                    <i class="fa-solid fa-user-graduate text-3xl mb-6 text-emerald-600"></i>
+                    <h3 class="text-2xl font-black uppercase">Pelajar</h3>
+                </div>
+                <div onclick="navigateTo('page-penyelaras')" class="bg-white p-10 rounded-3xl shadow-xl border-b-8 border-amber-500 text-center cursor-pointer hover:-translate-y-2 transition-all">
+                    <i class="fa-solid fa-user-gear text-3xl mb-6 text-amber-600"></i>
+                    <h3 class="text-2xl font-black uppercase">Penyelaras</h3>
+                </div>
+            </div>
+        </main>
+    </div>
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc } 
-from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+    <div id="page-guru" class="page">
+        <nav class="bg-slate-900 text-white p-6 flex justify-between items-center sticky top-0 z-50">
+            <span class="font-black text-2xl text-blue-500 uppercase">SKAS GURU</span>
+            <button onclick="navigateTo('page-home')" class="bg-red-600 px-6 py-2 rounded-xl font-bold uppercase text-sm">Keluar</button>
+        </nav>
+        <main class="container mx-auto p-6 lg:p-12">
+            <div class="flex flex-col lg:flex-row gap-8 mb-12 items-center justify-between bg-white p-10 rounded-[2rem] shadow-sm">
+                <h2 class="text-4xl font-black uppercase italic">Pusat Kawalan Guru</h2>
+                <button onclick="triggerPanic()" class="panic-pulse bg-red-600 text-white px-10 py-6 rounded-2xl flex items-center gap-4">
+                    <i class="fa-solid fa-bell text-3xl"></i>
+                    <p class="text-2xl font-black uppercase">Butang Panik</p>
+                </button>
+            </div>
 
-// 🔥 GANTI DENGAN CONFIG CIKGU JIKA BERBEZA
-const firebaseConfig = {
-  apiKey: "AIzaSyCoIWNUe-XvesHoAyYPephS7-_71-nr3EU",
-  authDomain: "sistem-keselamatan-sekolah.firebaseapp.com",
-  projectId: "sistem-keselamatan-sekolah",
-  storageBucket: "sistem-keselamatan-sekolah.firebasestorage.app",
-  messagingSenderId: "890660093578",
-  appId: "1:890660093578:web:d55f461e19773513b2b773"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-
-// HANTAR ADUAN
-document.getElementById("aduanForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const nama = document.getElementById("nama").value;
-    const lokasi = document.getElementById("lokasi").value;
-    const butiran = document.getElementById("butiran").value;
-    const status = document.getElementById("status").value;
-
-    await addDoc(collection(db, "aduan"), {
-        nama,
-        lokasi,
-        butiran,
-        status,
-        tarikh: new Date()
-    });
-
-    alert("Aduan berjaya dihantar!");
-    document.getElementById("aduanForm").reset();
-});
-
-// PAPAR ADUAN SECARA LIVE
-const senarai = document.getElementById("senaraiAduan");
-
-onSnapshot(collection(db, "aduan"), (snapshot) => {
-    senarai.innerHTML = "";
-
-    snapshot.forEach((docData) => {
-        const data = docData.data();
-
-        senarai.innerHTML += `
-            <div class="p-4 border rounded-lg bg-slate-50">
-                <p class="font-bold">${data.lokasi}</p>
-                <p class="text-sm">${data.butiran}</p>
-                <p class="text-xs text-gray-500">Pelapor: ${data.nama}</p>
-
-                <div class="flex gap-2 mt-3">
-                    <button onclick="tukarStatus('${docData.id}','Proses')"
-                        class="px-3 py-1 bg-yellow-500 text-white text-xs rounded">
-                        Proses
-                    </button>
-                    <button onclick="tukarStatus('${docData.id}','Selesai')"
-                        class="px-3 py-1 bg-green-600 text-white text-xs rounded">
-                        Selesai
-                    </button>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                <div class="lg:col-span-5 bg-white rounded-[2rem] shadow-sm border border-slate-200 overflow-hidden">
+                    <form id="formAduanGuru" class="p-10 space-y-6">
+                        <input type="text" id="guru-nama" placeholder="Nama Anda" required class="w-full p-4 bg-slate-50 border-2 rounded-2xl outline-none">
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" id="guru-kawasan" placeholder="Lokasi" required class="p-4 bg-slate-50 border-2 rounded-2xl outline-none">
+                            <select id="guru-keutamaan" required class="p-4 bg-slate-50 border-2 rounded-2xl outline-none">
+                                <option value="Biasa">Biasa</option>
+                                <option value="Segera">Segera</option>
+                                <option value="Kecemasan">Kecemasan</option>
+                            </select>
+                        </div>
+                        <textarea id="guru-ulasan" placeholder="Detail Aduan" required class="w-full p-4 bg-slate-50 border-2 rounded-2xl outline-none"></textarea>
+                        <input type="file" id="guru-foto" accept="image/*" required class="block w-full text-sm">
+                        <button type="submit" id="btnHantar" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-black text-xl uppercase">Hantar Laporan</button>
+                    </form>
                 </div>
 
-                <span class="text-xs font-bold mt-2 inline-block">
-                    Status: ${data.status}
-                </span>
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-blue-600 p-4 rounded-2xl text-center text-white">
+                            <p class="text-[10px] font-black uppercase">Baru</p>
+                            <p id="stat-baru" class="text-2xl font-black">0</p>
+                        </div>
+                        <div class="bg-amber-500 p-4 rounded-2xl text-center text-white">
+                            <p class="text-[10px] font-black uppercase">Proses</p>
+                            <p id="stat-proses" class="text-2xl font-black">0</p>
+                        </div>
+                        <div class="bg-emerald-600 p-4 rounded-2xl text-center text-white">
+                            <p class="text-[10px] font-black uppercase">Selesai</p>
+                            <p id="stat-selesai" class="text-2xl font-black">0</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900 p-8 rounded-[2rem] shadow-2xl">
+                        <div id="senarai-aduan-guru" class="overflow-y-auto max-h-[500px] space-y-3"></div>
+                    </div>
+                </div>
             </div>
-        `;
-    });
-});
+        </main>
+    </div>
 
-// TUKAR STATUS
-window.tukarStatus = async (id, statusBaru) => {
-    const ref = doc(db, "aduan", id);
-    await updateDoc(ref, { status: statusBaru });
-};
+    <div id="page-penyelaras" class="page">
+        <nav class="bg-amber-500 text-white p-6 flex justify-between items-center shadow-lg">
+            <span class="font-black text-2xl uppercase">SKAS PENYELARAS (Cloud)</span>
+            <button onclick="navigateTo('page-home')" class="bg-amber-900 px-6 py-2 rounded-xl font-bold uppercase text-sm">Kembali</button>
+        </nav>
+        <main class="p-12">
+            <div class="bg-white rounded-[2rem] shadow-xl overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-900 text-white font-black text-sm uppercase">
+                        <tr>
+                            <th class="p-8">Bukti</th>
+                            <th class="p-8">Laporan</th>
+                            <th class="p-8 text-center">Tindakan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-table-body"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
 
-</script>
+    <input type="file" id="admin-foto-input" class="hidden" accept="image/*">
 
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCoIWNUe-XvesHoAyYPephS7-_71-nr3EU",
+            authDomain: "sistem-keselamatan-sekolah.firebaseapp.com",
+            projectId: "sistem-keselamatan-sekolah",
+            storageBucket: "sistem-keselamatan-sekolah.firebasestorage.app",
+            messagingSenderId: "890660093578",
+            appId: "1:890660093578:web:d55f461e19773513b2b773"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const colRef = collection(db, "aduan");
+
+        let currentIdForPhoto = null;
+
+        // --- GLOBAL FUNCTIONS ---
+        window.navigateTo = (id) => {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        };
+
+        window.openModal = (src) => {
+            document.getElementById('modal-img').src = src;
+            document.getElementById('image-modal').classList.add('show');
+        };
+
+        window.closeModal = () => document.getElementById('image-modal').classList.remove('show');
+
+        window.toggleDetail = (id) => {
+            document.getElementById(`detail-${id}`).classList.toggle('hidden');
+        };
+
+        // --- GURU: HANTAR ADUAN ---
+        const form = document.getElementById('formAduanGuru');
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnHantar');
+            btn.innerText = "Menghantar...";
+            btn.disabled = true;
+
+            const file = document.getElementById('guru-foto').files[0];
+            const reader = new FileReader();
+
+            reader.onloadend = async () => {
+                try {
+                    await addDoc(colRef, {
+                        nama: document.getElementById('guru-nama').value,
+                        kawasan: document.getElementById('guru-kawasan').value,
+                        keutamaan: document.getElementById('guru-keutamaan').value,
+                        ulasan: document.getElementById('guru-ulasan').value,
+                        foto: reader.result,
+                        status: 'Diterima',
+                        respon: '',
+                        fotoSelesai: '',
+                        timestamp: serverTimestamp()
+                    });
+                    alert("Aduan berjaya dihantar ke Cloud Firestore!");
+                    form.reset();
+                } catch (err) {
+                    console.error(err);
+                    alert("Gagal hantar: " + err.message);
+                } finally {
+                    btn.innerText = "Hantar Laporan";
+                    btn.disabled = false;
+                }
+            };
+            reader.readAsDataURL(file);
+        };
+
+        // --- PENYELARAS: KEMASKINI ---
+        window.prosesStatus = async (id, stat) => {
+            const ulasan = prompt("Masukkan maklum balas/tindakan:");
+            if (ulasan === null) return;
+            const docRef = doc(db, "aduan", id);
+            await updateDoc(docRef, { status: stat, respon: ulasan });
+        };
+
+        window.uploadBukti = (id) => {
+            currentIdForPhoto = id;
+            document.getElementById('admin-foto-input').click();
+        };
+
+        document.getElementById('admin-foto-input').onchange = (e) => {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onloadend = async () => {
+                if(currentIdForPhoto) {
+                    const docRef = doc(db, "aduan", currentIdForPhoto);
+                    await updateDoc(docRef, { fotoSelesai: reader.result });
+                    alert("Bukti selesai disimpan!");
+                    currentIdForPhoto = null;
+                }
+            };
+            reader.readAsDataURL(file);
+        };
+
+        // --- REAL-TIME LISTENER (KEMASKINI AUTOMATIK) ---
+        const q = query(colRef, orderBy("timestamp", "desc"));
+        onSnapshot(q, (snapshot) => {
+            const listGuru = document.getElementById('senarai-aduan-guru');
+            const tableAdmin = document.getElementById('admin-table-body');
+            let b = 0, p = 0, s = 0;
+
+            listGuru.innerHTML = '';
+            tableAdmin.innerHTML = '';
+
+            snapshot.forEach((doc) => {
+                const d = doc.data();
+                const id = doc.id;
+
+                if(d.status === 'Diterima') b++;
+                if(d.status === 'Proses') p++;
+                if(d.status === 'Selesai') s++;
+
+                const sColor = d.status === 'Selesai' ? 'emerald' : d.status === 'Proses' ? 'amber' : 'blue';
+
+                // Render Guru List
+                listGuru.innerHTML += `
+                    <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                        <div onclick="toggleDetail('${id}')" class="flex justify-between items-center cursor-pointer">
+                            <div>
+                                <h4 class="text-white font-bold uppercase text-sm">${d.kawasan}</h4>
+                                <p class="text-[10px] text-slate-400 uppercase">${d.nama}</p>
+                            </div>
+                            <span class="text-[10px] font-black text-${sColor}-400 uppercase">${d.status}</span>
+                        </div>
+                        <div id="detail-${id}" class="hidden mt-4 pt-4 border-t border-slate-700">
+                            <img src="${d.foto}" onclick="openModal('${d.foto}')" class="w-full h-32 object-cover rounded-lg mb-2">
+                            <p class="text-xs text-white italic mb-2">"${d.ulasan}"</p>
+                            <div class="p-3 bg-blue-900/20 rounded text-xs text-blue-300">Respon: ${d.respon || 'Belum ada...'}</div>
+                        </div>
+                    </div>
+                `;
+
+                // Render Admin Table
+                tableAdmin.innerHTML += `
+                    <tr class="border-b">
+                        <td class="p-4"><img src="${d.foto}" class="w-12 h-12 rounded object-cover"></td>
+                        <td class="p-4 text-xs font-bold uppercase">${d.nama}<br><span class="text-slate-400">"${d.ulasan}"</span></td>
+                        <td class="p-4 text-center">
+                            <button onclick="prosesStatus('${id}', 'Proses')" class="bg-amber-500 text-white p-2 rounded text-[9px]">PROSES</button>
+                            <button onclick="prosesStatus('${id}', 'Selesai')" class="bg-emerald-600 text-white p-2 rounded text-[9px]">SELESAI</button>
+                            <button onclick="uploadBukti('${id}')" class="bg-slate-900 text-white p-2 rounded text-[9px]"><i class="fa-solid fa-camera"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('stat-baru').innerText = b;
+            document.getElementById('stat-proses').innerText = p;
+            document.getElementById('stat-selesai').innerText = s;
+        });
+    </script>
 </body>
 </html>
